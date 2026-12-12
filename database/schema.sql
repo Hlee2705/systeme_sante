@@ -13,7 +13,10 @@ CREATE DATABASE sys_sante;
 
 CREATE TABLE role (
     id SERIAL PRIMARY KEY,
-    libelle VARCHAR(100) NOT NULL UNIQUE
+    libelle VARCHAR(100) NOT NULL UNIQUE,
+
+    CONSTRAINT chk_role_libelle
+        CHECK (TRIM(libelle) <> '')
 );
 
 
@@ -23,14 +26,22 @@ CREATE TABLE role (
 
 CREATE TABLE utilisateur (
     id SERIAL PRIMARY KEY,
-    login VARCHAR(100) NOT NULL UNIQUE,
+    email VARCHAR(150) NOT NULL UNIQUE,
     mdp VARCHAR(255) NOT NULL,
     id_role INT NOT NULL,
     actif BOOLEAN NOT NULL DEFAULT TRUE,
     date_creation TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT fk_utilisateur_role
-        FOREIGN KEY (id_role) REFERENCES role(id)
+        FOREIGN KEY (id_role)
+        REFERENCES role(id)
+        ON DELETE RESTRICT,
+
+    CONSTRAINT chk_utilisateur_email
+        CHECK (TRIM(email) <> ''),
+
+    CONSTRAINT chk_utilisateur_mdp
+        CHECK (TRIM(mdp) <> '')
 );
 
 
@@ -40,7 +51,10 @@ CREATE TABLE utilisateur (
 
 CREATE TABLE sexe (
     id SERIAL PRIMARY KEY,
-    libelle VARCHAR(100) NOT NULL UNIQUE
+    libelle VARCHAR(100) NOT NULL UNIQUE,
+
+    CONSTRAINT chk_sexe_libelle
+        CHECK (TRIM(libelle) <> '')
 );
 
 
@@ -62,10 +76,23 @@ CREATE TABLE patient (
     date_creation TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT fk_patient_utilisateur
-        FOREIGN KEY (id_utilisateur) REFERENCES utilisateur(id),
+        FOREIGN KEY (id_utilisateur)
+        REFERENCES utilisateur(id)
+        ON DELETE RESTRICT,
 
     CONSTRAINT fk_patient_sexe
-        FOREIGN KEY (id_sexe) REFERENCES sexe(id)
+        FOREIGN KEY (id_sexe)
+        REFERENCES sexe(id)
+        ON DELETE RESTRICT,
+
+    CONSTRAINT chk_patient_nom
+        CHECK (TRIM(nom) <> ''),
+
+    CONSTRAINT chk_patient_prenom
+        CHECK (TRIM(prenom) <> ''),
+
+    CONSTRAINT chk_patient_numero
+        CHECK (TRIM(numero_patient) <> '')
 );
 
 
@@ -82,5 +109,13 @@ CREATE TABLE medecin (
     date_creation TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT fk_medecin_utilisateur
-        FOREIGN KEY (id_utilisateur) REFERENCES utilisateur(id)
+        FOREIGN KEY (id_utilisateur)
+        REFERENCES utilisateur(id)
+        ON DELETE RESTRICT,
+
+    CONSTRAINT chk_medecin_nom
+        CHECK (TRIM(nom) <> ''),
+
+    CONSTRAINT chk_medecin_prenom
+        CHECK (TRIM(prenom) <> '')
 );
