@@ -119,3 +119,27 @@ CREATE TABLE medecin (
     CONSTRAINT chk_medecin_prenom
         CHECK (TRIM(prenom) <> '')
 );
+
+CREATE TABLE patient_medecin (
+    id SERIAL PRIMARY KEY,
+    id_patient INT NOT NULL,
+    id_medecin INT NOT NULL,
+    date_debut DATE NOT NULL DEFAULT CURRENT_DATE,
+    date_fin DATE,
+
+    CONSTRAINT fk_patient_medecin_patient
+        FOREIGN KEY (id_patient)
+        REFERENCES patient(id)
+        ON DELETE RESTRICT,
+
+    CONSTRAINT fk_patient_medecin_medecin
+        FOREIGN KEY (id_medecin)
+        REFERENCES medecin(id)
+        ON DELETE RESTRICT,
+
+    CONSTRAINT chk_dates_suivi
+        CHECK (date_fin IS NULL OR date_fin >= date_debut),
+
+    CONSTRAINT uq_patient_medecin_date
+        UNIQUE (id_patient, id_medecin, date_debut)
+);
